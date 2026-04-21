@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
 from elasticsearch import AsyncElasticsearch
@@ -18,7 +18,7 @@ async def ingest_log(
         event_type=data.event_type,
         username=data.username,
         ip_address=data.ip_address,
-        timestamp=data.timestamp or datetime.utcnow(),
+        timestamp=data.timestamp or datetime.now(timezone.utc),
         success=data.success,
         country=data.country,
         city=data.city,
@@ -136,11 +136,11 @@ async def search_logs(
     logs = result.scalars().all()
     return [
         {
-            "id": l.id, "source": l.source, "event_type": l.event_type,
-            "username": l.username, "ip_address": l.ip_address,
-            "timestamp": l.timestamp.isoformat(), "success": l.success,
-            "country": l.country, "city": l.city,
-            "file_path": l.file_path, "privilege_level": l.privilege_level,
+            "id": log.id, "source": log.source, "event_type": log.event_type,
+            "username": log.username, "ip_address": log.ip_address,
+            "timestamp": log.timestamp.isoformat(), "success": log.success,
+            "country": log.country, "city": log.city,
+            "file_path": log.file_path, "privilege_level": log.privilege_level,
         }
-        for l in logs
+        for log in logs
     ]

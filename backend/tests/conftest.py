@@ -1,8 +1,7 @@
-import pytest
 import pytest_asyncio
 from httpx import AsyncClient, ASGITransport
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
-from unittest.mock import AsyncMock, MagicMock
+from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
+from unittest.mock import AsyncMock
 
 from app.main import app
 from app.core.database import get_db, Base

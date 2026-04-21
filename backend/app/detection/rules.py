@@ -38,7 +38,7 @@ async def _rule_brute_force(log: SecurityLog, db: AsyncSession) -> dict | None:
     if log.event_type != "failed_login" or not log.ip_address:
         return None
 
-    window_start = datetime.utcnow() - timedelta(seconds=settings.failed_login_window_seconds)
+    window_start = datetime.now(timezone.utc) - timedelta(seconds=settings.failed_login_window_seconds)
     result = await db.execute(
         select(func.count(SecurityLog.id))
         .where(
@@ -57,7 +57,7 @@ async def _rule_brute_force(log: SecurityLog, db: AsyncSession) -> dict | None:
                 Alert.rule == "brute_force",
                 Alert.ip_address == log.ip_address,
                 Alert.status == "open",
-                Alert.timestamp >= datetime.utcnow() - timedelta(hours=1),
+                Alert.timestamp >= datetime.now(timezone.utc) - timedelta(hours=1),
             )
         )
         if recent.scalars().first():
@@ -130,7 +130,7 @@ async def _rule_sensitive_file_after_escalation(log: SecurityLog, db: AsyncSessi
         return None
 
     # Check if this user had a privilege escalation in the last 30 minutes
-    window_start = datetime.utcnow() - timedelta(minutes=30)
+    window_start = datetime.now(timezone.utc) - timedelta(minutes=30)
     result = await db.execute(
         select(SecurityLog)
         .where(
